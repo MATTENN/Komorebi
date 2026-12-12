@@ -1,0 +1,40 @@
+# KomorebiConfigurator（Windows用）をビルドし、Artifacts として exe をアップロードする
+name: KomorebiConfigurator Build
+
+on:
+  push:
+    paths:
+      - 'KomorebiConfigurator/**'
+      - '.github/workflows/configurator-build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      # リポジトリにコミットされている obj/（開発者環境のパスを含む）を使わないよう削除してから復元する
+      - name: Clean obj
+        shell: pwsh
+        run: Remove-Item -Recurse -Force KomorebiConfigurator/obj -ErrorAction SilentlyContinue
+
+      # Readme 記載のビルド方法と同じ設定（自己完結型・単一ファイル・トリミング有効）
+      - name: Publish
+        working-directory: KomorebiConfigurator
+        run: >
+          dotnet publish -c Release -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:PublishTrimmed=true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KomorebiConfigurator
+          path: KomorebiConfigurator/bin/Release/net8.0/win-x64/publish/KomorebiConfigurator.exe
+          if-no-files-found: error
