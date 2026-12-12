@@ -12,11 +12,19 @@
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
 
+  <!--
+    Avalonia は 11.3 系に固定する。
+    Avalonia 12 が依存する SkiaSharp 3.x のネイティブライブラリ(libSkiaSharp.dll)は
+    d3d12.dll / D3DCOMPILER_47.dll を静的インポートしており、これらが無い環境
+    (Windows Server Core、DirectX 12 非対応の旧OS・VM 等)では起動時に
+    「DllNotFoundException: Dll was not found」(SKImageInfo の型初期化失敗)でクラッシュする。
+    Avalonia 11.3 系は SkiaSharp 2.88 系を使用し、この依存が無い。
+  -->
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="12.0.1" />
-    <PackageReference Include="Avalonia.Desktop" Version="12.0.1" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.0.1" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.0.1" />
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1">
       <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
